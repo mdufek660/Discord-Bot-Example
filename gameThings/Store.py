@@ -1,17 +1,83 @@
-import random, json
+import random, json, os
 from .Item import Item
 from .Potion import Potion
 from .Armour import Armour
 from .Player import Player
 
+# Get the directory where this file is located
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+_JSONS_DIR = os.path.join(_THIS_DIR, 'jsons')
+
 
 class Store:
-    def __init__(self, store_type="general store", title="Generic Store"):
+    def __init__(self, store_type="general store", title="Generic Store", founder=None):
         self.items = []
         self.populate_store_inventory(store_type)
         self.bank = 10000
         self.store_type = store_type
         self.title = title
+        self.founder = founder
+
+    def create_json(self):
+        """Convert store to a JSON-serializable dict."""
+        items_data = []
+        for entry in self.items:
+            item = entry['item']
+            item_data = {
+                'name': item.name,
+                'cost': item.cost,
+                'description': item.description,
+                'consumable': item.consumable,
+                'slot': getattr(item, 'slot', None),
+                'type': 'item'
+            }
+            # Add type-specific fields
+            if isinstance(item, Potion):
+                item_data['type'] = 'potion'
+                item_data['effect'] = item.effect
+            elif isinstance(item, Armour):
+                item_data['type'] = 'armour'
+                item_data['defense'] = item.defense
+                item_data['condition'] = item.condition
+                item_data['material'] = item.material
+                item_data['damage_reduction'] = item.damage_reduction
+
+            items_data.append({'item': item_data, 'quantity': entry['quantity']})
+
+        return {
+            'store_type': self.store_type,
+            'title': self.title,
+            'founder': self.founder,
+            'bank': self.bank,
+            'items': items_data
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict):
+        """Create a Store instance from a dictionary (e.g., from JSON)."""
+        # Create store without populating (we'll load items manually)
+        store = cls.__new__(cls)
+        store.store_type = data.get('store_type', 'general store')
+        store.title = data.get('title', 'Generic Store')
+        store.founder = data.get('founder')
+        store.bank = data.get('bank', 10000)
+        store.items = []
+
+        # Reconstruct items
+        for entry in data.get('items', []):
+            item_data = entry.get('item', {})
+            item_type = item_data.get('type', 'item')
+
+            if item_type == 'potion':
+                item = Potion.from_dict(item_data)
+            elif item_type == 'armour':
+                item = Armour.from_dict(item_data)
+            else:
+                item = Item.from_dict(item_data)
+
+            store.items.append({'item': item, 'quantity': entry.get('quantity', 1)})
+
+        return store
 
     def add_items(self, item, quantity=1):
         already_in_store = False
@@ -48,17 +114,18 @@ class Store:
     def populate_store_inventory(self, store_type):
         loot_data = {}
         try:
-            with open('gameThings/jsons/LootTables.json', 'r') as loot_file:
+            with open(os.path.join(_JSONS_DIR, 'LootTables.json'), 'r') as loot_file:
                 loot_data = json.load(loot_file)
         except:
-            print("Error loading loot tables. Store inventory will be empty.")
+            print("Store Object: Error loading loot tables. Store inventory will be empty.")
 
         item_catalog = {}
         try:
-            with open('gameThings/jsons/ExistingItems.json', 'r') as items_file:
+            with open(os.path.join(_JSONS_DIR, 'ExistingItems.json'), 'r') as items_file:
                 item_catalog = json.load(items_file)
-        except:
-            print("Error loading item catalog. Store inventory will be empty.")
+        except Exception as e:
+            print("Store Object: Error loading item catalog. Store inventory will be empty.")
+            print(e.__str__())
 
         if store_type in loot_data:
             store_loot = loot_data[store_type]
@@ -86,51 +153,55 @@ class Store:
         return None
 
     def person_buys_item(self, buyer, item_name, quantity=1):
+        """
+        Process a purchase. Returns a dict with:
+        - 'success': bool
+        - 'message': str
+        """
         if not isinstance(buyer, Player):
-            print("Only players can buy items from the store.")
-            return
+            return {'success': False, 'message': "Only players can buy items from the store."}
+
         store_item = self.find_item(item_name)
         if store_item is None:
-            print(f"Item '{item_name}' not found in store.")
-            return
+            return {'success': False, 'message': f"Item '{item_name}' not found in store."}
 
         if store_item['quantity'] < quantity:
-            print(f"Not enough '{item_name}' in stock. Only {store_item['quantity']} available.")
-            return
+            return {'success': False, 'message': f"Not enough '{item_name}' in stock. Only {store_item['quantity']} available."}
 
         total_cost = store_item['item'].cost * quantity
         if buyer.points < total_cost:
-            print(
-                f"You are a broke peasant, you only have {buyer.points} points, you need {total_cost} points. Get a job")
-            return
+            return {'success': False, 'message': f"You are a broke peasant, you only have {buyer.points} points, you need {total_cost} points. Get a job"}
 
         buyer.add_points(-total_cost)
         self.bank += total_cost
         buyer.add_item(store_item['item'], quantity)
         self.remove_items(store_item['item'], quantity)
+        return {'success': True, 'message': f"You bought {quantity}x {item_name} for {total_cost} points!"}
 
     def person_sells_item(self, seller, item_name, quantity=1):
+        """
+        Process a sale. Returns a dict with:
+        - 'success': bool
+        - 'message': str
+        """
         seller_item = seller.retrieve_item(item_name)
 
         if seller_item is None:
-            print(f"You don't have any '{item_name}'")
-            return
+            return {'success': False, 'message': f"You don't have any '{item_name}'"}
+
         if seller_item['quantity'] < quantity:
-            print(f"You don't have enough '{item_name}' to sell. You only have {seller_item['quantity']} available.")
-            return
+            return {'success': False, 'message': f"You don't have enough '{item_name}' to sell. You only have {seller_item['quantity']} available."}
 
         total_cost = seller_item['item'].cost * quantity
         if self.bank < total_cost:
-            print(
-                f"The store doesn't have enough money to buy your items. The store only has {self.bank} out of {total_cost} points.")
             can_buy_quantity = self.bank // seller_item['item'].cost
-            print(f"The store can afford to buy up to {can_buy_quantity} of your '{item_name}(s)'")
-            return
+            return {'success': False, 'message': f"The store doesn't have enough money to buy your items. The store only has {self.bank} out of {total_cost} points. The store can afford to buy up to {can_buy_quantity} of your '{item_name}(s)'"}
 
         self.bank -= total_cost
         seller.add_points(total_cost)
         self.add_items(seller_item['item'], quantity)
         seller.remove_item(seller_item['item'], quantity)
+        return {'success': True, 'message': f"You sold {quantity}x {item_name} for {total_cost} points!"}
 
     def get_inventory_as_formatted_string(self):
         if not self.items:
@@ -142,3 +213,6 @@ class Store:
             quantity = store_item['quantity']
             inventory_str += f"{item.name} x{quantity} (Cost: {item.cost} points)  - {item.description}\n"
         return inventory_str
+
+    def player_repopulates_store(self, player):
+        """Allows a player to restock a store in exchange for points"""

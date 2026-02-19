@@ -5,7 +5,7 @@ from .Item import Item
 class Player(Person):
     LEVEL_UP_THRESHOLDS = [0, 100, 250, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000]
 
-    def __init__(self, twitch_name, points=0, level=0, xp=0, discord_name=None, inventory=None):
+    def __init__(self, twitch_name=None, points=0, level=0, xp=0, discord_name=None, inventory=None):
         super().__init__(inventory)
         self.twitch_name = twitch_name
         self.points = points

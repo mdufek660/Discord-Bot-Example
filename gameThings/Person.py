@@ -64,11 +64,62 @@ class Person:
         raise TypeError(f"Inventory 'quantity' must be an int. Got: {type(qty).__name__}")
 
     def create_json(self):
-        # If you want to serialize this Person’s inventory, this method returns a dict
-        # that contains the current inventory list.
+        # Serialize inventory items properly
+        from .Potion import Potion
+        from .Armour import Armour
+
+        inventory_data = []
+        for entry in self.inventory:
+            item = entry['item']
+            item_data = {
+                'name': item.name,
+                'cost': item.cost,
+                'description': item.description,
+                'consumable': item.consumable,
+                'slot': getattr(item, 'slot', None),
+                'type': 'item'
+            }
+            # Add type-specific fields
+            if isinstance(item, Potion):
+                item_data['type'] = 'potion'
+                item_data['effect'] = item.effect
+            elif isinstance(item, Armour):
+                item_data['type'] = 'armour'
+                item_data['defense'] = item.defense
+                item_data['condition'] = item.condition
+                item_data['material'] = item.material
+                item_data['damage_reduction'] = item.damage_reduction
+
+            inventory_data.append({'item': item_data, 'quantity': entry['quantity']})
+
+        # Serialize equipment
+        equipment_data = {}
+        for slot, item in self.equipment.items():
+            if item is None:
+                equipment_data[slot] = None
+            else:
+                item_data = {
+                    'name': item.name,
+                    'cost': item.cost,
+                    'description': item.description,
+                    'consumable': item.consumable,
+                    'slot': getattr(item, 'slot', None),
+                    'type': 'item'
+                }
+                if isinstance(item, Potion):
+                    item_data['type'] = 'potion'
+                    item_data['effect'] = item.effect
+                elif isinstance(item, Armour):
+                    item_data['type'] = 'armour'
+                    item_data['defense'] = item.defense
+                    item_data['condition'] = item.condition
+                    item_data['material'] = item.material
+                    item_data['damage_reduction'] = item.damage_reduction
+                equipment_data[slot] = item_data
+
         data = {
-            'inventory': self.inventory,
-            'equipment': self.equipment,
+            'inventory': inventory_data,
+            'equipment': equipment_data,
             'stats': self.stats
         }
         return data
