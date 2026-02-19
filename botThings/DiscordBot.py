@@ -26,6 +26,15 @@ stores = {}   # {store_type: Store}
 PLAYERS_DIR = r'C:\Python\TestDir\players'
 STORES_DIR = r'C:\Python\TestDir\stores'
 
+def allowed_channels(*channel_names):
+    """Decorator to restrict command usage to specific channels."""
+    async def predicate(ctx):
+        if ctx.channel.name not in channel_names:
+            channels_list = ', '.join(f'#{c}' for c in channel_names)
+            await ctx.send(f"This command can only be used in: {channels_list}")
+            return False
+        return True
+    return commands.check(predicate)
 
 # ============ PLAYER PERSISTENCE ============
 
@@ -180,6 +189,7 @@ async def on_ready():
 # ============ PLAYER COMMANDS ============
 
 @bot.command(name='register')
+@allowed_channels('admin-channel', 'profile-checks')
 async def register(ctx):
     """Register a new player."""
     user_id = ctx.author.id
@@ -216,6 +226,7 @@ def make_starter_inventory():
 
 
 @bot.command(name='stats')
+@allowed_channels('admin-channel', 'profile-checks')
 async def stats(ctx):
     """Show your player stats."""
     user_id = ctx.author.id
@@ -234,6 +245,7 @@ async def stats(ctx):
 
 
 @bot.command(name='inventory')
+@allowed_channels('admin-channel', 'inventory-management')
 async def inventory(ctx):
     """Show your inventory."""
     user_id = ctx.author.id
@@ -253,6 +265,7 @@ async def inventory(ctx):
 
 
 @bot.command(name='equipment')
+@allowed_channels('admin-channel', 'inventory-management')
 async def equipment(ctx):
     """Show your equipped items."""
     user_id = ctx.author.id
@@ -271,6 +284,7 @@ async def equipment(ctx):
 # ============ STORE COMMANDS ============
 
 @bot.command(name='liststores')
+@allowed_channels('admin-channel', 'store')
 async def liststores(ctx):
     """List available stores."""
     store_list = ""
@@ -284,6 +298,7 @@ async def liststores(ctx):
 
 
 @bot.command(name='storeinventory')
+@allowed_channels('admin-channel', 'store')
 async def store(ctx, store_name: str = "Starter General Store"):
     """Show store inventory. Usage: !storeinventory [store_name]"""
     store_to_list = None
@@ -301,6 +316,7 @@ async def store(ctx, store_name: str = "Starter General Store"):
 
 
 @bot.command(name='buy')
+@allowed_channels('admin-channel', 'inventory-management', 'store')
 async def buy(ctx, store_name: str = "Starter General Store", item_name: str = "", quantity: int = 1):
     """Buy an item from a store. Usage: !buy <store_name> <item_name> [quantity]"""
     user_id = ctx.author.id
@@ -334,6 +350,7 @@ async def buy(ctx, store_name: str = "Starter General Store", item_name: str = "
 
 
 @bot.command(name='sell')
+@allowed_channels('admin-channel', 'inventory-management', 'store')
 async def sell(ctx, store_name: str = "Starter General Store", item_name: str="", quantity: int = 1):
     """Sell an item to the general store. Usage: !sell <item_name> [quantity]"""
     user_id = ctx.author.id
@@ -370,6 +387,7 @@ async def sell(ctx, store_name: str = "Starter General Store", item_name: str=""
 # ============ EQUIP COMMANDS ============
 
 @bot.command(name='equipitem')
+@allowed_channels('admin-channel', 'inventory-management')
 async def equipitem(ctx, *, item_name: str):
     """Equip an item from your inventory. Usage: !equip <item_name>"""
     user_id = ctx.author.id
@@ -391,6 +409,7 @@ async def equipitem(ctx, *, item_name: str):
 
 
 @bot.command(name='unequipitem')
+@allowed_channels('admin-channel', 'inventory-management')
 async def unequipitem(ctx, slot: str):
     """Unequip an item from a slot. Usage: !unequip <slot>"""
     user_id = ctx.author.id
@@ -404,6 +423,7 @@ async def unequipitem(ctx, slot: str):
 
 
 @bot.command(name='rerollstore')
+@allowed_channels('admin-channel', 'store')
 async def rerollstore(ctx, store_title: str = 'Starter General Store'):
     """Reroll a store's inventory for 250 points. Usage: !rerollstore [store_title]"""
     user_id = ctx.author.id
@@ -435,6 +455,7 @@ async def rerollstore(ctx, store_title: str = 'Starter General Store'):
     await ctx.send(f"Store '{store_title}' has been rerolled! You now have {player.points} points.")
 
 @bot.command(name='fundstore')
+@allowed_channels('admin-channel', 'store')
 async def fundstore(ctx, store_title: str = "New Custom Store Placeholder Text", store_type: str = 'store_general'):
     """Fund a new store with 1000 points. Usage: !fundstore [store_title]"""
     user_id = ctx.author.id
@@ -472,6 +493,7 @@ async def fundstore(ctx, store_title: str = "New Custom Store Placeholder Text",
 
 @bot.command(name='giveitem')
 @commands.has_permissions(administrator=True)
+@allowed_channels('admin-channel')
 async def giveitem(ctx, member: discord.Member, item_name: str, quantity: int = 1):
     """[Admin] Give an item to a player. Usage: !give @user <item_name> [quantity]"""
     user_id = member.id
@@ -497,6 +519,7 @@ async def giveitem(ctx, member: discord.Member, item_name: str, quantity: int = 
 
 @bot.command(name='givepoints')
 @commands.has_permissions(administrator=True)
+@allowed_channels('admin-channel')
 async def givepoints(ctx, member: discord.Member, amount: int):
     """[Admin] Give points to a player. Usage: !givepoints @user <amount>"""
     user_id = member.id
@@ -511,6 +534,7 @@ async def givepoints(ctx, member: discord.Member, amount: int):
 
 @bot.command(name='resetplayer')
 @commands.has_permissions(administrator=True)
+@allowed_channels('admin-channel')
 async def resetplayer(ctx, member: discord.Member):
     """[Admin] Reset a player's data. Usage: !resetplayer @user"""
     user_id = member.id
@@ -522,8 +546,9 @@ async def resetplayer(ctx, member: discord.Member):
     await ctx.send(f"{member.display_name}'s data has been reset.")
 
 
-@bot.command(name='restockstores')
+@bot.command(name='restockallstores')
 @commands.has_permissions(administrator=True)
+@allowed_channels('admin-channel', 'store')
 async def restockstores(ctx):
     """[Admin] Restock all stores with fresh inventory."""
     for key, store_obj in stores.items():
@@ -534,7 +559,8 @@ async def restockstores(ctx):
 
 # Moderator-level commands (kick/ban permissions or specific role)
 @bot.command(name='viewplayer')
-@commands.has_any_role('Moderators', 'Admin', 'Game Master')
+@commands.has_permissions(administrator=True, moderate_members=True)
+@allowed_channels('admin-channel')
 async def viewplayer(ctx, member: discord.Member):
     """[Mod] View another player's stats. Usage: !viewplayer @user"""
     user_id = member.id
