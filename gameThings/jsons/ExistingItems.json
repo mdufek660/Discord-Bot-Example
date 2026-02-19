@@ -1,0 +1,333 @@
+{
+  "leather_helmet": {
+    "type": "armour",
+    "name": "Leather Helmet",
+    "cost": 20,
+    "description": "A simple helmet made of leather. Provides basic protection for the head.",
+    "slot": "head",
+    "defense": 2,
+    "condition": 100,
+    "material": "leather",
+    "damage_reduction": 10
+  },
+  "iron_helmet": {
+    "type": "armour",
+    "name": "Iron Helmet",
+    "cost": 50,
+    "description": "A sturdy helmet made of iron. Provides good protection for the head.",
+    "slot": "head",
+    "defense": 5,
+    "condition": 100,
+    "material": "iron",
+    "damage_reduction": 25
+  },
+  "steel_helmet": {
+    "type": "armour",
+    "name": "Steel Helmet",
+    "cost": 50,
+    "description": "A sturdy helmet made of steel. Provides great protection for the head.",
+    "slot": "head",
+    "defense": 8,
+    "condition": 100,
+    "material": "steel",
+    "damage_reduction": 45
+  },
+  "leather_armor": {
+      "type": "armour",
+      "name": "Leather Armor",
+      "cost": 30,
+      "description": "A lightweight armor made of leather. Provides basic protection for the body.",
+      "slot": "chest",
+      "defense": 3,
+      "condition": 100,
+      "material": "leather",
+      "damage_reduction": 15
+  },
+  "iron_chestplate": {
+      "type": "armour",
+      "name": "Iron Chestplate",
+      "cost": 70,
+      "description": "A sturdy chestplate made of iron. Provides good protection for the body.",
+      "slot": "chest",
+      "defense": 7,
+      "condition": 100,
+      "material": "iron",
+      "damage_reduction": 30
+  },
+  "steel_chestplate": {
+    "type": "armour",
+    "name": "Steel Chestplate",
+    "cost": 100,
+    "description": "A sturdy chestplate made of steel. Provides great protection for the body.",
+    "slot": "chest",
+    "defense": 10,
+    "condition": 100,
+    "material": "steel",
+    "damage_reduction": 50
+  },
+  "leather_boots": {
+      "type": "armour",
+      "name": "Leather Boots",
+      "cost": 20,
+      "description": "A pair of boots made of leather. Provides basic protection for the feet.",
+      "slot": "feet",
+      "defense": 2,
+      "condition": 100,
+      "material": "leather",
+      "damage_reduction": 10
+  },
+  "iron_boots": {
+      "type": "armour",
+      "name": "Iron Boots",
+      "cost": 40,
+      "description": "A pair of boots made of iron. Provides good protection for the feet.",
+      "slot": "feet",
+      "defense": 4,
+      "condition": 100,
+      "material": "iron",
+      "damage_reduction": 20
+  },
+  "steel_boots": {
+      "type": "armour",
+      "name": "Steel Boots",
+      "cost": 60,
+      "description": "A pair of boots made of steel. Provides great protection for the feet.",
+      "slot": "feet",
+      "defense": 6,
+      "condition": 100,
+      "material": "steel",
+      "damage_reduction": 40
+  },
+  "leather_gloves": {
+      "type": "armour",
+      "name": "Leather Gloves",
+      "cost": 15,
+      "description": "A pair of gloves made of leather. Provides basic protection for the hands.",
+      "slot": "hands",
+      "defense": 1,
+      "condition": 100,
+      "material": "leather",
+      "damage_reduction": 5
+  },
+  "iron_gauntlets": {
+      "type": "armour",
+      "name": "Iron Gauntlets",
+      "cost": 35,
+      "description": "A pair of gauntlets made of iron. Provides good protection for the hands.",
+      "slot": "hands",
+      "defense": 3,
+      "condition": 100,
+      "material": "iron",
+      "damage_reduction": 15
+  },
+  "steel_gauntlets": {
+    "type": "armour",
+    "name": "Steel Gauntlets",
+    "cost": 55,
+    "description": "A pair of gauntlets made of steel. Provides great protection for the hands.",
+    "slot": "hands",
+    "defense": 5,
+    "condition": 100,
+    "material": "steel",
+    "damage_reduction": 25
+  },
+  "leather_pants": {
+      "type": "armour",
+      "name": "Leather Pants",
+      "cost": 25,
+      "description": "A pair of pants made of leather. Provides basic protection for the legs.",
+      "slot": "legs",
+      "defense": 2,
+      "condition": 100,
+      "material": "leather",
+      "damage_reduction": 10
+  },
+  "iron_greaves": {
+    "type": "armour",
+    "name": "Iron Greaves",
+    "cost": 45,
+    "description": "A pair of greaves made of iron. Provides good protection for the legs.",
+    "slot": "legs",
+    "defense": 4,
+    "condition": 100,
+    "material": "iron",
+    "damage_reduction": 20
+  },
+  "steel_greaves": {
+    "type": "armour",
+    "name": "Steel Greaves",
+    "cost": 65,
+    "description": "A pair of greaves made of steel. Provides great protection for the legs.",
+    "slot": "legs",
+    "defense": 6,
+    "condition": 100,
+    "material": "steel",
+    "damage_reduction": 40
+  },
+  "health_potion": {
+    "type": "potion",
+    "name": "Health Potion",
+    "cost": 10,
+    "description": "A potion that restores a small amount of health when consumed.",
+    "consumable": true,
+    "effect": [
+      {
+        "type": "heal",
+        "potency": 10,
+        "target": ["health"]
+      }
+    ]
+  },
+  "greater_health_potion": {
+    "type": "potion",
+    "name": "Greater Health Potion",
+    "cost": 40,
+    "description": "A potion that restores a large amount of health when consumed.",
+    "consumable": true,
+    "effect": [
+      {
+        "type": "heal",
+        "potency": 25,
+        "target": ["health"]
+      }
+    ]
+  },
+  "mana_potion": {
+    "type": "potion",
+    "name": "Mana Potion",
+    "cost": 10,
+    "description": "A potion that restores a small amount of mana when consumed.",
+    "consumable": true,
+    "effect": [
+      {
+        "type": "heal",
+        "potency": 10,
+        "target": ["mana"]
+      }
+    ]
+  },
+  "greater_mana_potion": {
+    "type": "potion",
+    "name": "Greater Mana Potion",
+    "cost": 40,
+    "description": "A potion that restores a large amount of mana when consumed.",
+    "consumable": true,
+    "effect": [
+      {
+        "type": "heal",
+        "potency": 25,
+        "target": ["mana"]
+      }
+    ]
+  },
+  "stamina_potion": {
+    "type": "potion",
+    "name": "Stamina Potion",
+    "cost": 10,
+    "description": "A potion that restores a small amount of stamina when consumed.",
+    "consumable": true,
+    "effect": [
+      {
+        "type": "heal",
+        "potency": 10,
+        "target": ["stamina"]
+      }
+    ]
+  },
+  "greater_stamina_potion": {
+    "type": "potion",
+    "name": "Greater Stamina Potion",
+    "cost": 40,
+    "description": "A potion that restores a large amount of stamina when consumed.",
+    "consumable": true,
+    "effect": [
+      {
+        "type": "heal",
+        "potency": 25,
+        "target": ["stamina"]
+      }
+    ]
+  },
+  "restore_potion": {
+    "type": "potion",
+    "name": "Restore Potion",
+    "cost": 60,
+    "description": "A rare potion that restores a moderate amount of health, mana, and stamina when consumed.",
+    "consumable": true,
+    "effect": [
+      {
+        "type": "heal",
+        "potency": 15,
+        "target": ["health", "stamina"]
+      },
+      {
+        "type": "heal",
+        "potency": 10,
+        "target": ["mana"]
+      }
+    ]
+  },
+  "weak_poison_potion": {
+    "type": "potion",
+    "name": "Weak Poison Potion",
+    "cost": 20,
+    "description": "A potion that poisons the target when consumed, dealing damage over time. This can be applied to weapons.",
+    "consumable": true,
+    "effect": [
+      {
+        "type": "damage",
+        "potency": 5,
+        "chance": 50,
+        "duration": 2,
+        "target": ["health"],
+        "effect_tag": "weak poison"
+      }
+    ]
+  },
+  "antidote_potion": {
+    "type": "potion",
+    "name": "Antidote Potion",
+    "cost": 20,
+    "description": "A potion that cures poison when consumed.",
+    "consumable": true,
+    "effect": [
+      {
+        "type": "cure",
+        "target": ["weak poison","poison"]
+      }
+    ]
+  },
+  "rations": {
+    "type": "item",
+    "name": "Rations",
+    "cost": 5,
+    "description": "A pack of rations that would last a day for an adventurer. Required to rest.",
+    "consumable": true
+  },
+  "field_tent": {
+    "type": "item",
+    "name": "Field Tent",
+    "cost": 50,
+    "description": "A portable tent that can be set up in the field. Provides shelter and allows for resting.",
+    "consumable": false
+  },
+  "normal_clothes": {
+    "type": "item",
+    "name": "Normal Clothes",
+    "cost": 3,
+    "description": "A set of normal clothes. Provides no protection but can be worn to avoid public indecency charges."
+  },
+  "fancy_clothes": {
+    "type": "item",
+    "name": "Fancy Clothes",
+    "cost": 7,
+    "description": "A set of fancy clothes. Oooo lah lah."
+  },
+  "normal_cape": {
+    "type": "item",
+    "name": "Normal Cape",
+    "cost": 3,
+    "description": "NO CAPES -Edna Mode"
+  }
+
+}

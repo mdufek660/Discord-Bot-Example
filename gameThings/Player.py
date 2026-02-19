@@ -1,5 +1,5 @@
-from Person import Person
-import Item as it
+from .Person import Person
+from .Item import Item
 
 
 class Player(Person):
@@ -38,9 +38,9 @@ class Player(Person):
             self.level += 1
 
 
-item1 = it.Item("Sword", 50, False, "A regular, uninteresting sword.")
-item2 = it.Item("Potion", 10, True, "A potion of healing")
-item3 = it.Item("Ration", 5, True, "Enough supplies for a day")
+item1 = Item("Sword", 50, False, "A regular, uninteresting sword.")
+item2 = Item("Potion", 10, True, "A potion of healing")
+item3 = Item("Ration", 5, True, "Enough supplies for a day")
 
 person1 = Player("Mike", 100, 0, 0)
 person2 = Player("Ai", 100)

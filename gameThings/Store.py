@@ -1,13 +1,17 @@
-import random
-import Item as it
-from Player import Player
+import random, json
+from .Item import Item
+from .Potion import Potion
+from .Armour import Armour
+from .Player import Player
 
 
 class Store:
-    def __init__(self):
+    def __init__(self, store_type="general store", title="Generic Store"):
         self.items = []
-        self.populate_store_inventory()
+        self.populate_store_inventory(store_type)
         self.bank = 10000
+        self.store_type = store_type
+        self.title = title
 
     def add_items(self, item, quantity=1):
         already_in_store = False
@@ -33,19 +37,47 @@ class Store:
         if not item_removed:
             print(f"Item '{item.name}' not found in store or insufficient quantity.")
 
-    def stock_item_chance(self, item, quantity=1, chance=1.0):
+    def stock_item(self, item, chance=1.0, min=1, max=0):
+        if max > min:
+            quantity = random.randint(min, max)
+        else:
+            quantity = min
         if random.random() <= chance:
             self.add_items(item, quantity)
 
-    def populate_store_inventory(self):
-        self.items = []
-        self.stock_item_chance(it.Item("Health Potion", 50, True, "Restores 50 HP"), random.randint(5, 10))
-        self.stock_item_chance(it.Item("Mana Potion", 75, True, "Restores 50 MP"), 2)
-        self.stock_item_chance(it.Item("Mana Potion", 75, True, "Restores 50 MP"), 1, 0.1)
-        self.stock_item_chance(it.Item("Supplies", 25, True, "A day's worth of food, heals 10 HP and 10 MP"), 10)
-        self.stock_item_chance(it.Item("Sword", 200, False, "A basic sword with no special properties"), 2, 0.5)
-        self.stock_item_chance(it.Item("Shield", 100, False, "A basic shield with no special properties"), 2, 0.33)
-        self.stock_item_chance(it.Item("Tent", 400, False, "Shelter from the elements"), 3, 0.15)
+    def populate_store_inventory(self, store_type):
+        loot_data = {}
+        try:
+            with open('gameThings/jsons/LootTables.json', 'r') as loot_file:
+                loot_data = json.load(loot_file)
+        except:
+            print("Error loading loot tables. Store inventory will be empty.")
+
+        item_catalog = {}
+        try:
+            with open('gameThings/jsons/ExistingItems.json', 'r') as items_file:
+                item_catalog = json.load(items_file)
+        except:
+            print("Error loading item catalog. Store inventory will be empty.")
+
+        if store_type in loot_data:
+            store_loot = loot_data[store_type]
+            for possible_item in store_loot:
+                item_info = item_catalog.get(possible_item['item'])
+                if item_info:
+                    if item_info['type'] == 'potion':
+                        item_instance = Potion.from_dict(item_info)
+                    elif item_info['type'] == 'armour':
+                        item_instance = Armour.from_dict(item_info)
+                    else:
+                        item_instance = Item.from_dict(item_info)
+                    self.stock_item(item_instance, possible_item.get('chance', 1.0),
+                                    possible_item.get('min', 1), possible_item.get('max', 0))
+                else:
+                    print(f"Item '{possible_item['item']}' not found in item catalog.")
+        else:
+            print(f"Store type '{store_type}' not found in loot data.")
+
 
     def find_item(self, item_name):
         for store_item in self.items:
@@ -98,4 +130,15 @@ class Store:
         self.bank -= total_cost
         seller.add_points(total_cost)
         self.add_items(seller_item['item'], quantity)
-        seller.remove_items(seller_item['item'], quantity)
+        seller.remove_item(seller_item['item'], quantity)
+
+    def get_inventory_as_formatted_string(self):
+        if not self.items:
+            return f"{self.title} is currently out of stock."
+
+        inventory_str = f"--- {self.title} Inventory ---\n"
+        for store_item in self.items:
+            item = store_item['item']
+            quantity = store_item['quantity']
+            inventory_str += f"{item.name} x{quantity} (Cost: {item.cost} points)  - {item.description}\n"
+        return inventory_str

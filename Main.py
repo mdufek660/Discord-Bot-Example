@@ -1,4 +1,6 @@
 import FileEditor as fe
+from gameThings import *
+from botThings import *
 
 def main():
     directory = 'C:\\Python\\TestDir'
