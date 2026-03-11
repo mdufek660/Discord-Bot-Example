@@ -1,8 +1,19 @@
 from .Item import Item
-from typing import TypedDict, List, Optional
+from typing import TypedDict, List, Optional, Literal
+
+
+# Valid potion effect types
+EffectType = Literal["heal", "damage", "buff", "debuff", "cure", "poison"]
+# Heal permanently increases a stat, can be any stat. HP, Stamina, Mana, Strength, etc
+# Damage permanently decreases a stat, can be any stat. HP, Stamina, Mana, Strength, etc
+# Buff temporarily increases a stat, can be any stat. HP, Stamina, Mana, Strength, etc
+# Debuff temporarily decreases a stat, can be any stat. HP, Stamina, Mana, Strength, etc
+# Cure removes an effect, identified by effect_tag (e.g., "weak poison")
+# Poison applies a damage over time effect, identified by effect_tag (e.g., "weak poison")
+
 
 class PotionEffect(TypedDict):
-    type: str  # e.g., "heal", "buff", "poison"
+    type: EffectType  # Must be one of the predefined effect types
     potency: Optional[int]  # e.g., amount healed or mana restored
     target: List[str] # What stat it affects, e.g., "health", "mana", "strength"
     chance: Optional[int]# Chance of effect occurring (0-100), optional for guaranteed effects

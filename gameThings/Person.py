@@ -43,17 +43,19 @@ class Person:
         }
 
         self.stats = {
-            "strength": 0,
-            "dexterity": 0,
-            "defense": 0,
-            "magic": 0,
-            "faith": 0,
-            "charisma": 0,
-            "speed": 0,
+            "strength": 1,
+            "dexterity": 1,
+            "defense": 1,
+            "magic": 1,
+            "faith": 1,
+            "charisma": 1,
+            "speed": 1,
             "hp": 100,
             "mp": 50,
             "stamina": 50
         }
+
+        self.in_combat = False
 
     def _type_error_item(self, obj):
         # Helper that raises a helpful error when a non-Item object is put in the inventory.
@@ -180,7 +182,7 @@ class Person:
                 return inv_item
         return None
 
-    def use_item(self, item_name: str, quantity: int = 1):
+    def consume_potion(self, item_name: str, quantity: int = 1):
         # "Use" an item by name, optionally using multiple at once.
         # Only consumable items reduce quantity. Non-consumables stay in inventory.
         if not isinstance(quantity, int):

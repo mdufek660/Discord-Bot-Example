@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 # Import game classes
 import sys
+
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from gameThings import Player, Store, Item, Potion, Armour
 
@@ -20,21 +21,25 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 
 # In-memory storage for players and stores
 players = {}  # {discord_user_id: Player}
-stores = {}   # {store_type: Store}
+stores = {}  # {store_type: Store}
 
 # File paths for saving data
 PLAYERS_DIR = r'C:\Python\TestDir\players'
 STORES_DIR = r'C:\Python\TestDir\stores'
 
+
 def allowed_channels(*channel_names):
     """Decorator to restrict command usage to specific channels."""
+
     async def predicate(ctx):
         if ctx.channel.name not in channel_names:
             channels_list = ', '.join(f'#{c}' for c in channel_names)
             await ctx.send(f"This command can only be used in: {channels_list}")
             return False
         return True
+
     return commands.check(predicate)
+
 
 # ============ PLAYER PERSISTENCE ============
 
@@ -203,10 +208,12 @@ async def register(ctx):
     save_player(user_id)
     await ctx.send(f"Welcome, {ctx.author.display_name}! You've been registered with 100 starting points.")
 
+
 def make_starter_inventory():
     item_catalog = {}
     # Use absolute path relative to gameThings package
-    json_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gameThings', 'jsons', 'ExistingItems.json')
+    json_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gameThings', 'jsons',
+                             'ExistingItems.json')
     try:
         with open(json_path, 'r') as items_file:
             item_catalog = json.load(items_file)
@@ -223,6 +230,76 @@ def make_starter_inventory():
         {"item": Potion.from_dict(item_catalog.get('stamina_potion')), "quantity": 1}
     ]
     return starter_items
+
+
+@bot.command(name='claimaccount')
+@allowed_channels('claim-twitch-name')
+async def claimaccount(ctx, twitch_name: str):
+    """Claim your Twitch name for your player profile. Usage: !claimaccount <twitch_name>"""
+    user_id = ctx.author.id
+    if user_id not in players:
+        await ctx.send("You're not registered! Use `!register` first.")
+        return
+
+    player = players[user_id]
+
+    if player.twitch_name is not None:
+        await ctx.send(
+            f"You've already claimed the Twitch name '{player.twitch_name}'. Use `!unclaimaccount` to unclaim it first if you want to change it.")
+        return
+
+    # Check if twitch_name is already claimed by another player
+    for pid, p in players.items():
+        if p.twitch_name and p.twitch_name.lower() == twitch_name.lower() and pid != user_id:
+            await ctx.send(
+                f"The Twitch name '{twitch_name}' is already claimed by Discord user '{p.discord_name}' (ID: {pid}). If this is fraudulent, contact an admin.")
+            return
+    player.twitch_name = twitch_name
+    save_player(user_id)
+    await ctx.send(f"Your Twitch name has been set to '{twitch_name}'!")
+
+
+@bot.command(name='unclaimaccount')
+@allowed_channels('claim-twitch-name')
+async def unclaimaccount(ctx):
+    user_id = ctx.author.id
+    if user_id not in players:
+        await ctx.send("You're not registered! Use `!register` first.")
+        return
+    player = players[user_id]
+    player.twitch_name = None
+    save_player(user_id)
+    await ctx.send("Your Twitch name has been unclaimed. You can claim a new one")
+
+
+@bot.command(name='forceunclaimname')
+@allowed_channels('admin-channel')
+async def forceunclaimname(ctx, member: discord.Member):
+    """[Admin] Force unclaim a player's Twitch name. Usage: !forceunclaimname @user"""
+    user_id = member.id
+    if user_id not in players:
+        await ctx.send(f"{member.display_name} is not registered!")
+        return
+
+    player = players[user_id]
+    old_name = player.twitch_name
+    player.twitch_name = None
+    save_player(user_id)
+    await ctx.send(
+        f"Twitch name '{old_name}' has been removed from {member.display_name} (Discord: {player.discord_name}).")
+
+
+@bot.command(name='lookuptwitchname')
+@commands.has_permissions(administrator=True)
+@allowed_channels('admin-channel')
+async def lookuptwitchname(ctx, twitch_name: str):
+    """[Admin] Look up who owns a Twitch name. Usage: !lookuptwitchname <twitch_name>"""
+    for pid, p in players.items():
+        if p.twitch_name and p.twitch_name.lower() == twitch_name.lower():
+            await ctx.send(
+                f"Twitch name '{twitch_name}' is claimed by Discord user '{p.discord_name}' (ID: {pid}, <@{pid}>)")
+            return
+    await ctx.send(f"Twitch name '{twitch_name}' is not claimed by anyone.")
 
 
 @bot.command(name='stats')
@@ -288,9 +365,9 @@ async def equipment(ctx):
 async def liststores(ctx):
     """List available stores."""
     store_list = ""
-    found_stores=False
+    found_stores = False
     for store in stores.values():
-        found_stores=True
+        found_stores = True
         store_list += f"{store.title}, "
     if found_stores: store_list = store_list.rstrip(', ')
 
@@ -351,7 +428,7 @@ async def buy(ctx, store_name: str = "Starter General Store", item_name: str = "
 
 @bot.command(name='sell')
 @allowed_channels('admin-channel', 'inventory-management', 'store')
-async def sell(ctx, store_name: str = "Starter General Store", item_name: str="", quantity: int = 1):
+async def sell(ctx, store_name: str = "Starter General Store", item_name: str = "", quantity: int = 1):
     """Sell an item to the general store. Usage: !sell <item_name> [quantity]"""
     user_id = ctx.author.id
     if user_id not in players:
@@ -443,7 +520,8 @@ async def rerollstore(ctx, store_title: str = 'Starter General Store'):
             break
 
     if not found_key:
-        await ctx.send(f"Store '{store_title}' not found. Available stores: {', '.join(s.title for s in stores.values())}")
+        await ctx.send(
+            f"Store '{store_title}' not found. Available stores: {', '.join(s.title for s in stores.values())}")
         return
 
     # Deduct points and reroll the store
@@ -453,6 +531,7 @@ async def rerollstore(ctx, store_title: str = 'Starter General Store'):
     save_player(user_id)
     save_store(found_key)
     await ctx.send(f"Store '{store_title}' has been rerolled! You now have {player.points} points.")
+
 
 @bot.command(name='fundstore')
 @allowed_channels('admin-channel', 'store')
@@ -579,7 +658,6 @@ async def viewplayer(ctx, member: discord.Member):
     await ctx.send(stats_msg)
 
 
-
 # Error handler for permission errors
 @bot.event
 async def on_command_error(ctx, error):
@@ -600,4 +678,3 @@ if __name__ == '__main__':
         bot.run(TOKEN)
     else:
         print("Error: DISCORD_TOKEN not found in environment variables.")
-
