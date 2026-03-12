@@ -1,3 +1,3 @@
-from gameThings.peopleThings.Person import Person
-from gameThings.buildingThings.Store import Store
-from gameThings.itemThings.Armour import Armour
+from gameThings.peopleThings import *
+from gameThings.buildingThings import *
+from gameThings.itemThings import *
