@@ -1,5 +1,4 @@
 from .Person import Person
-from .Item import Item
 
 
 class Player(Person):

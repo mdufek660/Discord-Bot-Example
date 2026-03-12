@@ -1,4 +1,4 @@
-from .Item import Item
+from gameThings.itemThings.Item import Item
 from typing import TypedDict, List, Optional
 
 
@@ -67,8 +67,8 @@ class Person:
 
     def create_json(self):
         # Serialize inventory items properly
-        from .Potion import Potion
-        from .Armour import Armour
+        from gameThings.itemThings.Potion import Potion
+        from gameThings.itemThings.Armour import Armour
 
         inventory_data = []
         for entry in self.inventory:

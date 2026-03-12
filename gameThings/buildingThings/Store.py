@@ -1,8 +1,8 @@
 import random, json, os
-from .Item import Item
-from .Potion import Potion
-from .Armour import Armour
-from .Player import Player
+from gameThings.itemThings.Item import Item
+from gameThings.itemThings.Potion import Potion
+from gameThings.itemThings.Armour import Armour
+from gameThings.peopleThings.Player import Player
 
 # Get the directory where this file is located
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))

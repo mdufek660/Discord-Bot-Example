@@ -1,5 +1,5 @@
 from .Person import Person
-from .Item import Item
+from gameThings.itemThings.Item import Item
 
 
 class Monster(Person):
